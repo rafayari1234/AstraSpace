@@ -1,0 +1,469 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta
+      name="description"
+      content="Explore the Sun, Moon and eight planets in ASTRA Space. Rotate worlds in 3D, take a guided tour, compare planets and run orbital experiments."
+    />
+    <title>ASTRA Space | 3D Solar System Explorer</title>
+    <link rel="stylesheet" href="styles.css" />
+    <meta property="og:title" content="ASTRA Space | 3D Solar System Explorer" />
+    <meta property="og:type" content="website" />
+    <meta property="og:description" content="A guided journey through the solar system with interactive planets, a physics lab and a quiz." />
+    <meta name="theme-color" content="#060a14" />
+  </head>
+  <body class="landing" inert>
+    <header>
+      <strong id="home" role="button" tabindex="0" title="Home"
+        ><svg viewBox="-25 -25 50 50" width="44" height="44" aria-hidden="true">
+          <defs>
+            <linearGradient id="goldPlanet" x1="0" y1="0" x2=".75" y2="1">
+              <stop stop-color="#fff0b4" />
+              <stop offset=".58" stop-color="#ffb157" />
+              <stop offset="1" stop-color="#b04b25" />
+            </linearGradient>
+          </defs>
+          <g transform="rotate(-27)">
+            <ellipse
+              rx="23"
+              ry="7"
+              fill="none"
+              stroke="#f4c687"
+              stroke-width="1.4"
+            />
+            <circle r="15" fill="url(#goldPlanet)" />
+            <path
+              d="M-9 6L0 -10L9 6M-5 0H5"
+              stroke="#221a22"
+              stroke-width="3"
+              fill="none"
+              transform="rotate(27)"
+            />
+            <path
+              d="M-23 0A23 7 0 0 0 23 0"
+              stroke="#fff0bd"
+              fill="none"
+              stroke-width="1.9"
+            />
+            <circle r="2.5" fill="#ffefae">
+              <animateMotion
+                dur="4.2s"
+                repeatCount="indefinite"
+                path="M-23 0 A23 7 0 0 0 23 0 A23 7 0 0 0 -23 0"
+              />
+            </circle>
+          </g></svg
+        >ASTRA</strong
+      >
+      <nav id="links">
+        <button id="explore">Solar System</button
+        ><button data-go="motion">Galaxy</button
+        ><button data-go="atlas">Planets</button
+        ><button data-go="lab">Lab</button
+        ><button data-go="origins">Origins</button
+        ><button id="compare">Compare</button
+        ><button id="quiz">Space Quiz</button>
+      </nav>
+      <button
+        id="full"
+        title="Toggle fullscreen"
+        aria-label="Toggle fullscreen"
+      >
+        <svg viewBox="0 0 24 24">
+          <path d="M4 9V4H9M15 4H20V9M20 15V20H15M9 20H4V15" />
+        </svg>
+      </button>
+      <button
+        id="menu"
+        aria-label="Open menu"
+        aria-expanded="false"
+        aria-controls="links"
+      >
+        <svg viewBox="0 0 24 24"><path d="M3 6H21M3 12H21M3 18H21" /></svg>
+      </button>
+      <div id="track"></div>
+    </header>
+    <div id="stage">
+      <canvas id="sky"></canvas>
+      <canvas
+        id="space"
+        aria-label="Solar system. Drag to rotate, Scroll to zoom, or choose an object below."
+      ></canvas>
+
+      <div id="hero">
+        <small>ASTRA SPACE</small>
+        <h1>Solar<br /><i>Odyssey</i></h1>
+        <p>One star. Eight planets. One journey.</p>
+        <div class="actions">
+          <button id="enter">
+            Explore &nbsp;
+            <svg viewBox="0 0 24 24">
+              <path d="M5 19L19 5M6 5H19V18" />
+            </svg></button
+          ><button id="tour">
+            <svg viewBox="0 0 24 24">
+              <path fill="currentColor" stroke="none" d="M5 2L22 12L5 22Z" />
+            </svg>
+            Play tour
+          </button>
+        </div>
+      </div>
+      <button id="down" data-go="motion">
+        ↓ &nbsp; Follow the Sun through space
+      </button>
+      <div id="hint" hidden></div>
+      <section id="heading" hidden>
+        <small>ORBITAL VIEW</small>
+        <h1>Solar System</h1>
+        <span>Drag to rotate &nbsp; • &nbsp; Scroll to zoom</span>
+      </section>
+      <audio id="score" loop preload="auto" src="orbit-theme.mp3"></audio>
+      <div id="flight" hidden>
+        <div class="hud">
+          <b>ASTRA</b><span id="stop"></span
+          ><button id="music" aria-label="Mute music" title="Mute music" aria-pressed="true">
+<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9H7L12 5V19L7 15H3Z" fill="currentColor"/><path class="waves" d="M15 8Q19 12 15 16 M18 5Q25 12 18 19"/><path class="silent" d="M15 9L22 16M22 9L15 16"/></svg></button><button id="language">Roman Urdu</button
+          ><button id="exitTour">Exit ×</button>
+        </div>
+        <div id="captionBox" aria-live="polite">
+          <small id="topic"></small>
+          <h2 id="sceneName"></h2>
+          <p id="line"></p>
+        </div>
+        <div id="player">
+          <input
+            type="range"
+            min="0"
+            max="100"
+            step=".1"
+            value="0"
+            id="seek"
+            aria-label="Tour timeline"
+          />
+          <div>
+            <output id="timer"></output
+            ><button id="prev" aria-label="Previous scene">‹</button
+            ><button id="hold">Pause</button
+            ><button id="forward" aria-label="Next scene">›</button
+            ><button id="pace" title="Playback speed">1×</button>
+          </div>
+        </div>
+      </div>
+      <div id="recap" hidden>
+        <small>TOUR COMPLETE</small>
+        <h2>Where next?</h2>
+        <button id="again">Replay tour</button
+        ><button id="study">Explore planets</button
+        ><button id="takeQuiz">Take quiz</button
+        ><button id="done">Back to system</button>
+      </div>
+      <aside hidden></aside>
+      <footer>
+        <div class="controls">
+          <div class="glass">
+            <button id="pause" title="Pause simulation">
+              <svg viewBox="0 0 24 24">
+                <path d="M8 5V19 M16 5V19" style="stroke-width: 4" />
+              </svg></button
+            ><input
+              type="range"
+              min="0"
+              max="6"
+              value="2"
+              aria-label="Simulation speed"
+            /><output>1×</output>
+          </div>
+          <span class="note">Illustrative model · Not to scale</span>
+          <div class="glass">
+            <button
+              id="theme"
+              title="Toggle light panels"
+              aria-label="Light panels"
+              aria-pressed="false"
+            >
+              <svg viewBox="0 0 24 24">
+                <circle cx="12" cy="12" r="4" />
+                <path
+                  d="M12 1v4m0 14v4M1 12h4m14 0h4M4 4l3 3m10 10 3 3M4 20l3-3M17 7l3-3"
+                />
+              </svg></button
+            ><button id="labels" title="Planet labels" aria-pressed="true">
+              Aa</button
+            ><button id="paths" title="Orbit lines" aria-pressed="true">
+              <svg viewBox="0 0 24 24">
+                <ellipse
+                  cx="12"
+                  cy="12"
+                  rx="11"
+                  ry="6"
+                  transform="rotate(-35 12 12)"
+                />
+                <circle cx="12" cy="12" r="2" />
+              </svg></button
+            ><button id="minus" title="Zoom out">−</button
+            ><button id="plus" title="Zoom in">+</button
+            ><button id="reset" title="Reset view">↺</button>
+          </div>
+        </div>
+        <div id="objects" class="glass"></div>
+      </footer>
+    </div>
+    <main>
+      <div id="motion" class="chapter">
+        <small>02 &nbsp; / &nbsp; GALACTIC MOTION</small>
+        <h2>Where is the Sun <i>going?</i></h2>
+        <p>
+          Earth circles the Sun. The Sun, in turn, travels around the centre of
+          the Milky Way. Change the point of view to see how both motions fit
+          together.
+        </p>
+        <div class="switch" id="modes">
+          <button>Milky Way</button><button>Moving system</button
+          ><button>Follow the Sun</button>
+        </div>
+        <div class="theatre">
+          <canvas
+            id="galaxy"
+            aria-label="Animated galaxy and moving solar system. Drag the planetary views to rotate."
+          ></canvas>
+          <div id="stamp"></div>
+          <div class="bar">
+            <button id="run">Pause</button
+            ><label
+              >Speed
+              <input
+                id="rate"
+                type="range"
+                min="0.25"
+                max="3"
+                value="1"
+                step=".25" /></label
+            ><button id="trail" aria-pressed="true">Trails</button
+            ><button id="restore">Reset</button>
+          </div>
+        </div>
+        <div class="legend"></div>
+        <div class="split">
+          <div>
+            <h3 id="explain"></h3>
+            <p id="caption"></p>
+          </div>
+          <div class="noteBox">
+            <small>MODEL LIMITS</small>
+            <p>
+              Distances, tilt and time are compressed for visibility. The paths
+              illustrate relative motion. They do not predict positions or show
+              planets being dragged behind the Sun.
+            </p>
+          </div>
+        </div>
+      </div>
+      <div id="atlas" class="chapter">
+        <small>03 &nbsp; / &nbsp; PLANETARY FIELD GUIDE</small>
+        <h2>Ten worlds, <i>up close.</i></h2>
+        <p>
+          Choose a world to explore its interior, weather and the observations
+          that changed our understanding of it.
+        </p>
+        <div id="shelf"></div>
+        <div class="spread">
+          <div class="portrait">
+            <canvas id="world" width="780" height="780"></canvas>
+            <div class="switch">
+              <button id="surfaceBtn">Exterior</button
+              ><button id="insideBtn">Cutaway</button>
+            </div>
+            <p id="key"></p>
+          </div>
+          <div id="lesson"></div>
+        </div>
+        <div id="stats"></div>
+      </div>
+      <div id="lab" class="chapter">
+        <small>04 &nbsp; / &nbsp; PHYSICS LAB</small>
+        <h2>Change one <i>variable.</i></h2>
+        <div class="split">
+          <div class="box">
+            <h3>Race two planets</h3>
+            <p>
+              Earth follows the blue orbit. Move the gold planet farther from
+              the Sun. Which one completes a year first?
+            </p>
+            <canvas id="race" width="720" height="390"></canvas>
+            <label
+              >Orbit radius
+              <input
+                id="au"
+                type="range"
+                min=".4"
+                max="4"
+                step=".1"
+                value="1.6" /><b id="radius"></b
+            ></label>
+            <p id="period"></p>
+            <button id="restart">Restart together</button
+            ><button id="freeze">Pause race</button>
+            <details>
+              <summary>Why does the outer planet fall behind?</summary>
+              <p>
+                For a circular orbit, gravity provides the inward acceleration.
+                Farther away, the planet moves more slowly and has a longer
+                path. Kepler’s third law gives P² = a³ for a small body orbiting
+                our Sun, with years and astronomical units as the units. One AU
+                is roughly the mean Earth–Sun distance.
+              </p>
+            </details>
+          </div>
+          <div class="box">
+            <h3>Send a beam of light</h3>
+            <p>
+              How old is the sunlight reaching another planet? Pick a
+              destination and follow a pulse from the Sun.
+            </p>
+            <select id="destination" aria-label="Light destination"></select>
+            <canvas id="pulse" width="720" height="220"></canvas>
+            <button id="send">Send pulse</button>
+            <p id="delay" aria-live="polite"></p>
+            <details>
+              <summary>How is light time calculated?</summary>
+              <p>
+                Divide mean distance in kilometres by 299,792 km/s. The
+                animation compresses time and resizes the path to fit each
+                destination. Actual travel time varies with orbital position.
+              </p>
+            </details>
+          </div>
+        </div>
+      </div>
+      <div id="origins" class="chapter">
+        <small>05 &nbsp; / &nbsp; DEEP TIME</small>
+        <h2>From dust to <i>worlds.</i></h2>
+        <div class="timeline">
+          <div>
+            <small>01 / COLLAPSE</small>
+            <h3>Gravity gathers gas</h3>
+            <p>
+              About 4.6 billion years ago, a region of a cold cloud collapsed
+              under gravity. As it shrank, it spun faster. Most material
+              collected in the centre and formed the young Sun.
+            </p>
+          </div>
+          <div>
+            <small>02 / DISK</small>
+            <h3>Dust becomes rock</h3>
+            <p>
+              Collisions in the rotating disk damped motion out of its plane.
+              Dust stuck together, building larger bodies whose gravity helped
+              them gather more material. This shared disk explains why the
+              planets orbit in nearly the same plane.
+            </p>
+          </div>
+          <div>
+            <small>03 / FROST LINE</small>
+            <h3>Temperature shapes planets</h3>
+            <p>
+              Near the young Sun, rock and metal survived the heat. Farther out,
+              ice added more solid material. Some growing cores gathered massive
+              hydrogen and helium envelopes before the gas dispersed.
+            </p>
+          </div>
+        </div>
+        <h3>What lies beyond the eight planets?</h3>
+        <details open>
+          <summary>Asteroids and the main belt</summary>
+          <p>
+            Between Mars and Jupiter, rocky remnants preserve clues to the early
+            solar system. Jupiter’s gravitational disturbances made it harder
+            for many of them to grow into a single planet. Spacecraft can cross
+            the belt because its objects are widely separated.
+          </p>
+        </details>
+        <details>
+          <summary>Pluto and the Kuiper Belt</summary>
+          <p>
+            Beyond Neptune, icy bodies occupy a broad belt. Pluto is round and
+            orbits the Sun, but shares its orbital neighbourhood with many other
+            bodies. That is why astronomers classify it as a dwarf planet. The
+            New Horizons flyby revealed mountains of water ice and plains of
+            nitrogen ice.
+          </p>
+        </details>
+        <details>
+          <summary>Comets and the Oort Cloud</summary>
+          <p>
+            Sunlight heats comet ice into gas, releasing dust. Solar radiation
+            and the solar wind push tails generally away from the Sun. The
+            orbits of long-period comets suggest a distant, roughly spherical
+            reservoir called the Oort Cloud. We have yet to observe this cloud
+            directly.
+          </p>
+        </details>
+        <details>
+          <summary>Where does the solar system end?</summary>
+          <p>
+            The solar wind inflates a bubble called the heliosphere. At the
+            heliopause, interstellar material meets this wind. Voyager 1 and 2
+            have crossed that boundary. The Sun still exerts gravity well beyond
+            it, so the answer depends on which boundary you mean.
+          </p>
+        </details>
+        <div class="finish">
+          <h3>Ready for a knowledge check?</h3>
+          <button id="test">Start space quiz →</button>
+        </div>
+        <details>
+          <summary>Sources, credits and model assumptions</summary>
+          <p>
+            Planet measurements are rounded. Rotation periods are relative to
+            distant stars. The main explorer exaggerates sizes and speeds.
+            Cutaways are conceptual models, especially for giant planets. The
+            galaxy view is an illustration. External references require
+            internet.
+          </p>
+          <p>
+            <a href="https://science.nasa.gov/solar-system/facts/"
+              >NASA Solar System</a
+            >
+            ·
+            <a href="https://science.nasa.gov/sun/facts/"
+              >Sun and galactic orbit</a
+            >
+            ·
+            <a href="https://nssdc.gsfc.nasa.gov/planetary/factsheet/"
+              >NASA Planetary Fact Sheet</a
+            >
+            ·
+            <a href="https://science.nasa.gov/solar-system/planets/"
+              >Planet directory</a
+            >
+            · <a href="https://science.nasa.gov/moon/facts/">Moon facts</a>
+          </p>
+          <p>
+            Maps by
+            <a href="https://www.solarsystemscope.com/textures/"
+              >Solar System Scope</a
+            >,
+            <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a
+            >. Resized, compressed and shaded. Some maps via
+            <a href="https://github.com/GemB1123/gemb-planet-textures"
+              >GemB1123</a
+            >.
+          </p>
+        </details>
+        <button id="top">↑ Return to the explorer</button>
+      </div>
+    </main>
+
+    <dialog>
+      <button id="close" aria-label="Close">×</button>
+      <article></article>
+    </dialog>
+    <script src="planet-textures.js"></script>
+
+    <script src="solar-system.js"></script>
+    <script src="interactive-lessons.js"></script>
+    <script src="guided-tour.js"></script>
+  </body>
+</html>
